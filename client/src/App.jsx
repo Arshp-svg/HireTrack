@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-vars */
+import { useEffect, useState } from "react";
 
 import {
   LayoutDashboard,
@@ -10,32 +12,73 @@ import {
   Bell,
   ArrowUpRight,
 } from "lucide-react";
+import {
+  getApplications,
+  createApplication,
+} from "./services/api";
 
-const applications = [
-  {
-    company: "Google",
-    role: "Software Engineer Intern",
-    location: "Bangalore",
-    date: "Dec 18, 2026",
-    status: "Interview",
-  },
-  {
-    company: "Microsoft",
-    role: "Frontend Developer",
-    location: "Hyderabad",
-    date: "Dec 17, 2026",
-    status: "Applied",
-  },
-  {
-    company: "Amazon",
-    role: "SDE Intern",
-    location: "Bangalore",
-    date: "Dec 15, 2026",
-    status: "Rejected",
-  },
-];
+import ApplicationForm from "./components/ApplicationForm";
 
 function App() {
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [showForm, setShowForm] = useState(false);
+
+  // Fetch applications from backend
+  useEffect(() => {
+    const fetchApplications = async () => {
+      try {
+        const response = await getApplications();
+        setApplications(response.data.data);
+      } catch (err) {
+        setError("Unable to load applications. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchApplications();
+  }, []);
+
+  // Calculate dashboard statistics
+  const totalApplications = applications.length;
+
+  const interviewCount = applications.filter(
+    (app) => app.status === "Interview"
+  ).length;
+
+  const offerCount = applications.filter(
+    (app) => app.status === "Offer"
+  ).length;
+
+  const rejectedCount = applications.filter(
+    (app) => app.status === "Rejected"
+  ).length;
+
+  const recentApplications = applications.slice(0, 5);
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const handleCreateApplication = async (formData) => {
+  const response = await createApplication(formData);
+
+  setApplications((prev) => [
+    response.data.data,
+    ...prev,
+  ]);
+
+  setShowForm(false);
+};
+
   return (
     <div className="app-container">
       <aside className="sidebar">
@@ -47,12 +90,15 @@ function App() {
           <button className="nav-item active">
             <LayoutDashboard size={19} /> Dashboard
           </button>
+
           <button className="nav-item">
             <BriefcaseBusiness size={19} /> Applications
           </button>
+
           <button className="nav-item">
             <CalendarDays size={19} /> Interviews
           </button>
+
           <button className="nav-item">
             <ChartNoAxesColumn size={19} /> Analytics
           </button>
@@ -76,9 +122,11 @@ function App() {
             <button className="icon-button" aria-label="Search">
               <Search size={20} />
             </button>
+
             <button className="icon-button" aria-label="Notifications">
               <Bell size={20} />
             </button>
+
             <div className="avatar">H</div>
           </div>
         </header>
@@ -89,7 +137,10 @@ function App() {
             <p>Track and manage your job applications.</p>
           </div>
 
-          <button className="add-button">
+          <button
+            className="add-button"
+            onClick={() => setShowForm(true)}
+          >
             <Plus size={18} /> Add Application
           </button>
         </section>
@@ -97,25 +148,27 @@ function App() {
         <section className="stats-grid">
           <div className="stat-card">
             <p>Total Applications</p>
-            <h2>24</h2>
-            <span><ArrowUpRight size={15} /> Your job search activity</span>
+            <h2>{totalApplications}</h2>
+            <span>
+              <ArrowUpRight size={15} /> Total tracked applications
+            </span>
           </div>
 
           <div className="stat-card">
             <p>Interviews</p>
-            <h2>8</h2>
-            <span><ArrowUpRight size={15} /> Interview opportunities</span>
+            <h2>{interviewCount}</h2>
+            <span>Interview opportunities</span>
           </div>
 
           <div className="stat-card">
             <p>Offers</p>
-            <h2>3</h2>
-            <span><ArrowUpRight size={15} /> Successful applications</span>
+            <h2>{offerCount}</h2>
+            <span>Successful applications</span>
           </div>
 
           <div className="stat-card">
             <p>Rejected</p>
-            <h2>5</h2>
+            <h2>{rejectedCount}</h2>
             <span>Application outcomes</span>
           </div>
         </section>
@@ -126,39 +179,72 @@ function App() {
               <h2>Recent Applications</h2>
               <p>Keep track of your latest job applications.</p>
             </div>
+
             <button className="view-all">View all</button>
           </div>
 
-          <div className="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Company</th>
-                  <th>Job Role</th>
-                  <th>Location</th>
-                  <th>Applied Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+          {loading && (
+            <p className="message">Loading applications...</p>
+          )}
 
-              <tbody>
-                {applications.map((application, index) => (
-                  <tr key={index}>
-                    <td className="company-name">{application.company}</td>
-                    <td>{application.role}</td>
-                    <td>{application.location}</td>
-                    <td>{application.date}</td>
-                    <td>
-                      <span className={`status ${application.status.toLowerCase()}`}>
-                        {application.status}
-                      </span>
-                    </td>
+          {error && (
+            <p className="error-message">{error}</p>
+          )}
+
+          {!loading && !error && applications.length === 0 && (
+            <div className="empty-state">
+              <BriefcaseBusiness size={35} />
+              <h3>No applications yet</h3>
+              <p>Start tracking your job applications by adding one.</p>
+            </div>
+          )}
+
+          {!loading && !error && applications.length > 0 && (
+            <div className="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Job Role</th>
+                    <th>Location</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+
+                <tbody>
+                  {recentApplications.map((application) => (
+                    <tr key={application._id}>
+                      <td className="company-name">
+                        {application.company}
+                      </td>
+
+                      <td>{application.jobTitle}</td>
+
+                      <td>{application.location || "-"}</td>
+
+                      <td>{formatDate(application.appliedDate)}</td>
+
+                      <td>
+                        <span
+                          className={`status ${application.status.toLowerCase()}`}
+                        >
+                          {application.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
+        {showForm && (
+  <ApplicationForm
+    onSubmit={handleCreateApplication}
+    onCancel={() => setShowForm(false)}
+  />
+)}
       </main>
     </div>
   );

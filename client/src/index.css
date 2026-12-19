@@ -430,3 +430,28 @@ tbody tr:last-child td {
   background: #f0f0f5;
   color: #555;
 }
+
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filter-bar input,
+.filter-bar select {
+  padding: 11px 14px;
+  border: 1px solid #e1e3eb;
+  border-radius: 8px;
+  font-size: 13px;
+  background: white;
+}
+
+.filter-bar input {
+  flex: 1;
+}
+
+@media (max-width: 650px) {
+  .filter-bar {
+    flex-direction: column;
+  }
+}

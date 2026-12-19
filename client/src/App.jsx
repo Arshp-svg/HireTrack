@@ -24,6 +24,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
 
   // Fetch applications from backend
   useEffect(() => {
@@ -78,6 +80,17 @@ function App() {
 
   setShowForm(false);
 };
+
+const filteredApplications = applications.filter((application) => {
+  const searchMatch =
+    application.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    application.jobTitle.toLowerCase().includes(searchTerm.toLowerCase());
+
+  const statusMatch =
+    statusFilter === "All" || application.status === statusFilter;
+
+  return searchMatch && statusMatch;
+});
 
   return (
     <div className="app-container">
@@ -175,13 +188,32 @@ function App() {
 
         <section className="applications-section">
           <div className="section-heading">
-            <div>
-              <h2>Recent Applications</h2>
-              <p>Keep track of your latest job applications.</p>
-            </div>
+  <div>
+    <h2>Applications</h2>
+    <p>Search and manage your job applications.</p>
+  </div>
+</div>
 
-            <button className="view-all">View all</button>
-          </div>
+<div className="filter-bar">
+  <input
+    type="text"
+    placeholder="Search company or job title..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+  />
+
+  <select
+    value={statusFilter}
+    onChange={(e) => setStatusFilter(e.target.value)}
+  >
+    <option value="All">All Statuses</option>
+    <option value="Applied">Applied</option>
+    <option value="Interview">Interview</option>
+    <option value="Offer">Offer</option>
+    <option value="Rejected">Rejected</option>
+    <option value="Withdrawn">Withdrawn</option>
+  </select>
+</div>
 
           {loading && (
             <p className="message">Loading applications...</p>
@@ -191,15 +223,15 @@ function App() {
             <p className="error-message">{error}</p>
           )}
 
-          {!loading && !error && applications.length === 0 && (
+          {!loading && !error && filteredApplications.length === 0 && (
             <div className="empty-state">
               <BriefcaseBusiness size={35} />
-              <h3>No applications yet</h3>
-              <p>Start tracking your job applications by adding one.</p>
+              <h3>No matching applications</h3>
+              <p>Try a different search term or status filter.</p>
             </div>
           )}
 
-          {!loading && !error && applications.length > 0 && (
+          {!loading && !error && filteredApplications.length > 0 && (
             <div className="table-container">
               <table>
                 <thead>
@@ -213,7 +245,7 @@ function App() {
                 </thead>
 
                 <tbody>
-                  {recentApplications.map((application) => (
+                  {filteredApplications.map((application) => (
                     <tr key={application._id}>
                       <td className="company-name">
                         {application.company}

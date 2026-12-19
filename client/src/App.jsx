@@ -15,6 +15,8 @@ import {
 import {
   getApplications,
   createApplication,
+  updateApplication,
+  deleteApplication,
 } from "./services/api";
 
 import ApplicationForm from "./components/ApplicationForm";
@@ -26,6 +28,7 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [editingApplication, setEditingApplication] = useState(null);
 
   // Fetch applications from backend
   useEffect(() => {
@@ -81,6 +84,46 @@ function App() {
   setShowForm(false);
 };
 
+
+const handleUpdateApplication = async (formData) => {
+  const response = await updateApplication(
+    editingApplication._id,
+    formData
+  );
+
+  setApplications((prev) =>
+    prev.map((application) =>
+      application._id === editingApplication._id
+        ? response.data.data
+        : application
+    )
+  );
+
+  setShowForm(false);
+  setEditingApplication(null);
+};
+
+const handleDelete = async (id) => {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this application?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteApplication(id);
+
+    setApplications((prev) =>
+      prev.filter((application) => application._id !== id)
+    );
+  } catch (error) {
+    alert(
+      error.response?.data?.message ||
+      "Unable to delete application."
+    );
+  }
+};
+
 const filteredApplications = applications.filter((application) => {
   const searchMatch =
     application.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -91,6 +134,11 @@ const filteredApplications = applications.filter((application) => {
 
   return searchMatch && statusMatch;
 });
+
+const handleEdit = (application) => {
+  setEditingApplication(application);
+  setShowForm(true);
+};
 
   return (
     <div className="app-container">
@@ -241,10 +289,12 @@ const filteredApplications = applications.filter((application) => {
                     <th>Location</th>
                     <th>Applied Date</th>
                     <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
 
                 <tbody>
+                  
                   {filteredApplications.map((application) => (
                     <tr key={application._id}>
                       <td className="company-name">
@@ -264,8 +314,25 @@ const filteredApplications = applications.filter((application) => {
                           {application.status}
                         </span>
                       </td>
+
+                      <td className="action-buttons">
+                        <button
+                          className="edit-button"
+                          onClick={() => handleEdit(application)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          className="delete-button"
+                          onClick={() => handleDelete(application._id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
+
                 </tbody>
               </table>
             </div>
@@ -273,9 +340,17 @@ const filteredApplications = applications.filter((application) => {
         </section>
         {showForm && (
   <ApplicationForm
-    onSubmit={handleCreateApplication}
-    onCancel={() => setShowForm(false)}
-  />
+  application={editingApplication}
+  onSubmit={
+    editingApplication
+      ? handleUpdateApplication
+      : handleCreateApplication
+  }
+  onCancel={() => {
+    setShowForm(false);
+    setEditingApplication(null);
+  }}
+/>
 )}
       </main>
     </div>

@@ -15,9 +15,32 @@ const initialForm = {
   notes: "",
 };
 
-function ApplicationForm({ onSubmit, onCancel }) {
-  const [formData, setFormData] = useState(initialForm);
-  const [error, setError] = useState("");
+function ApplicationForm({ onSubmit, onCancel, application }) {
+  const [formData, setFormData] = useState(() => {
+  if (!application) return initialForm;
+
+  return {
+    company: application.company || "",
+    jobTitle: application.jobTitle || "",
+    location: application.location || "",
+    jobType: application.jobType || "Full-time",
+    salary: application.salary || "",
+    jobUrl: application.jobUrl || "",
+    status: application.status || "Applied",
+    appliedDate: application.appliedDate
+      ? application.appliedDate.split("T")[0]
+      : "",
+    interviewDate: application.interviewDate
+      ? application.interviewDate.split("T")[0]
+      : "",
+    followUpDate: application.followUpDate
+      ? application.followUpDate.split("T")[0]
+      : "",
+    notes: application.notes || "",
+  };
+});
+
+const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -49,8 +72,12 @@ function ApplicationForm({ onSubmit, onCancel }) {
   return (
     <div className="form-overlay">
       <div className="application-form">
-        <h2>Add Job Application</h2>
-        <p>Enter the details of your job application.</p>
+        <h2>{application ? "Edit Job Application" : "Add Job Application"}</h2>
+        <p>
+          {application
+            ? "Update your job application details."
+            : "Enter the details of your job application."}
+        </p>
 
         <form onSubmit={handleSubmit}>
           <label>Company Name *</label>
@@ -154,7 +181,7 @@ function ApplicationForm({ onSubmit, onCancel }) {
             </button>
 
             <button type="submit" className="add-button">
-              Save Application
+              {application ? "Update Application" : "Save Application"}
             </button>
           </div>
         </form>

@@ -6,11 +6,30 @@ const notFound = (req, res, next) => {
 };
 
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let statusCode = err.statusCode || err.status || res.statusCode;
+
+  if (!statusCode || statusCode === 200) {
+    statusCode = 500;
+  }
+
+  if (err.name === "ValidationError" || err.name === "CastError") {
+    statusCode = 400;
+  }
+
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    statusCode = 400;
+  }
+
+  const message =
+    statusCode >= 500
+      ? "Internal Server Error"
+      : statusCode === 400
+        ? "Invalid request"
+        : err.message || "Request failed";
 
   res.status(statusCode).json({
     success: false,
-    message: err.message || "Internal Server Error"
+    message
   });
 };
 

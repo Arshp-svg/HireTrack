@@ -33,8 +33,20 @@ const getApplication = async (req, res, next) => {
 };
 
 // Create neww application
+
 const createApplication = async (req, res, next) => {
   try {
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Request body must be a single application object"
+      });
+    }
+
     const application = await Application.create(req.body);
 
     res.status(201).json({
@@ -45,6 +57,7 @@ const createApplication = async (req, res, next) => {
     next(error);
   }
 };
+
 
 // Update the application
 const updateApplication = async (req, res, next) => {

@@ -194,17 +194,38 @@ The following workflows have been manually verified during development:
 - Form submission loading state
 - Date display and API configuration
 
-## AI-Assisted Development
+## AI-Assisted Development and Code0 Usage
 
-Code0 was used selectively during development for code review and development assistance.
+Code0 was used selectively during development as a code review and debugging assistant. All suggestions were reviewed before implementation, and accepted changes were manually tested.
 
-Development activities included:
+### Development Activities
 
-- Reviewing backend configuration, database connection handling, and error middleware.
-- Reviewing frontend application management code for potential bugs and usability issues.
-- Evaluating suggested improvements and manually implementing selected fixes.
+**Activity 1 – Backend Configuration Review**
+- Reviewed MongoDB connection configuration, CORS settings, and Express error-handling middleware.
+- Code0 reported no validated findings in the reviewed files.
+- Independently checked the configuration and backend behavior.
 
-Code0 suggestions were reviewed rather than blindly accepted. Changes were independently tested through the application, API requests, and manual workflow verification.
+**Activity 2 – Frontend Code Review**
+- Reviewed application form handling, date formatting, API configuration, and user interaction.
+- Evaluated suggestions concerning duplicate submissions, date handling, and unsaved form changes.
+- Implemented accepted improvements and manually tested the affected workflows.
+
+**Activity 3 – Backend API Validation and Error Handling**
+- Reviewed API validation, MongoDB ObjectId handling, error responses, and request-body handling.
+- Identified and addressed incorrect error status codes and missing validation for array request bodies.
+- Independently verified:
+  - Missing required fields return HTTP 400.
+  - Invalid MongoDB IDs return HTTP 400.
+  - Valid but nonexistent IDs return HTTP 404.
+  - Malformed JSON returns HTTP 400.
+  - Array request bodies are rejected with HTTP 400.
+  - Normal application creation succeeds with HTTP 201.
+  - The created application appears only once in the database.
+- Updated error handling to return generic messages for unexpected server errors instead of exposing raw internal error messages.
+
+### Human Verification
+
+Code0 suggestions were treated as recommendations, not automatically accepted changes. Implementation, testing, and Git commits were performed manually. No Code0 review was treated as a substitute for independent verification.
 
 ## Known Limitations
 

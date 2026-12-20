@@ -64,14 +64,19 @@ function App() {
   const recentApplications = applications.slice(0, 5);
 
   const formatDate = (date) => {
-    if (!date) return "-";
+  if (!date) return "-";
 
-    return new Date(date).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  };
+  const datePart = date.split("T")[0];
+  const [year, month, day] = datePart.split("-").map(Number);
+
+  const localDate = new Date(year, month - 1, day);
+
+  return localDate.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
   const handleCreateApplication = async (formData) => {
   const response = await createApplication(formData);
@@ -81,6 +86,7 @@ function App() {
     ...prev,
   ]);
 
+  setError("");
   setShowForm(false);
 };
 

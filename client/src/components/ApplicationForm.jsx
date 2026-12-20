@@ -27,9 +27,9 @@ function ApplicationForm({ onSubmit, onCancel, application }) {
     salary: application.salary || "",
     jobUrl: application.jobUrl || "",
     status: application.status || "Applied",
-    appliedDate: application.appliedDate
-      ? application.appliedDate.split("T")[0]
-      : "",
+    appliedDate: new Date(
+  Date.now() - new Date().getTimezoneOffset() * 60000
+).toISOString().split("T")[0],
     interviewDate: application.interviewDate
       ? application.interviewDate.split("T")[0]
       : "",
@@ -41,33 +41,56 @@ function ApplicationForm({ onSubmit, onCancel, application }) {
 });
 
 const [error, setError] = useState("");
+const [isSubmitting, setIsSubmitting] = useState(false);
+const [isDirty, setIsDirty] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+  const { name, value } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  setIsDirty(true);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+  setFormData((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+};
 
-    if (!formData.company.trim() || !formData.jobTitle.trim()) {
-      setError("Company and job title are required.");
-      return;
-    }
+const handleCancel = () => {
+  if (isDirty) {
+    const confirmed = window.confirm(
+      "You have unsaved changes. Are you sure you want to discard them?"
+    );
 
-    try {
-      await onSubmit(formData);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to save application."
-      );
-    }
-  };
+    if (!confirmed) return;
+  }
+
+  onCancel();
+};
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (isSubmitting) return;
+
+  setError("");
+
+  if (!formData.company.trim() || !formData.jobTitle.trim()) {
+    setError("Company and job title are required.");
+    return;
+  }
+
+  setIsSubmitting(true);
+
+  try {
+    await onSubmit(formData);
+  } catch (err) {
+    setError(
+      err.response?.data?.message || "Unable to save application."
+    );
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <div className="form-overlay">
@@ -176,13 +199,21 @@ const [error, setError] = useState("");
           {error && <p className="error-message">{error}</p>}
 
           <div className="form-actions">
-            <button type="button" onClick={onCancel} className="cancel-button">
-              Cancel
-            </button>
+            <button type="button" onClick={handleCancel} className="cancel-button">
+  Cancel
+</button>
 
-            <button type="submit" className="add-button">
-              {application ? "Update Application" : "Save Application"}
-            </button>
+            <button
+  type="submit"
+  className="add-button"
+  disabled={isSubmitting}
+>
+  {isSubmitting
+    ? "Saving..."
+    : application
+      ? "Update Application"
+      : "Save Application"}
+</button>
           </div>
         </form>
       </div>

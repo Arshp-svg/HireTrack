@@ -362,16 +362,20 @@ const handleEdit = (application) => {
 
 <div className="filter-bar">
   <input
-    type="text"
-    placeholder="Search company or job title..."
-    value={searchTerm}
-    onChange={(e) => setSearchTerm(e.target.value)}
-  />
+  id="application-search"
+  name="applicationSearch"
+  type="text"
+  placeholder="Search company or job title..."
+  value={searchTerm}
+  onChange={(e) => setSearchTerm(e.target.value)}
+/>
 
   <select
-    value={statusFilter}
-    onChange={(e) => setStatusFilter(e.target.value)}
-  >
+  id="application-status-filter"
+  name="applicationStatus"
+  value={statusFilter}
+  onChange={(e) => setStatusFilter(e.target.value)}
+>
     <option value="All">All Statuses</option>
     <option value="Applied">Applied</option>
     <option value="Interview">Interview</option>

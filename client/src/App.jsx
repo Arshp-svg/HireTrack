@@ -29,7 +29,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [editingApplication, setEditingApplication] = useState(null);
-
+  const [activePage, setActivePage] = useState("Dashboard");
   // Fetch applications from backend
   useEffect(() => {
     const fetchApplications = async () => {
@@ -154,23 +154,34 @@ const handleEdit = (application) => {
         <p className="menu-label">MENU</p>
 
         <nav>
-          <button className="nav-item active">
-            <LayoutDashboard size={19} /> Dashboard
-          </button>
+  <button
+    className={`nav-item ${activePage === "Dashboard" ? "active" : ""}`}
+    onClick={() => setActivePage("Dashboard")}
+  >
+    <LayoutDashboard size={19} /> Dashboard
+  </button>
 
-          <button className="nav-item">
-            <BriefcaseBusiness size={19} /> Applications
-          </button>
+  <button
+    className={`nav-item ${activePage === "Applications" ? "active" : ""}`}
+    onClick={() => setActivePage("Applications")}
+  >
+    <BriefcaseBusiness size={19} /> Applications
+  </button>
 
-          <button className="nav-item">
-            <CalendarDays size={19} /> Interviews
-          </button>
+  <button
+    className={`nav-item ${activePage === "Interviews" ? "active" : ""}`}
+    onClick={() => setActivePage("Interviews")}
+  >
+    <CalendarDays size={19} /> Interviews
+  </button>
 
-          <button className="nav-item">
-            <ChartNoAxesColumn size={19} /> Analytics
-          </button>
-        </nav>
-
+  <button
+    className={`nav-item ${activePage === "Analytics" ? "active" : ""}`}
+    onClick={() => setActivePage("Analytics")}
+  >
+    <ChartNoAxesColumn size={19} /> Analytics
+  </button>
+</nav>
         <div className="sidebar-bottom">
           <button className="nav-item">
             <Settings size={19} /> Settings
@@ -180,10 +191,22 @@ const handleEdit = (application) => {
 
       <main className="main-content">
         <header className="topbar">
-          <div>
-            <h2>Dashboard</h2>
-            <p>Welcome back! Here's your job search overview.</p>
-          </div>
+  <div>
+    <h2>{activePage}</h2>
+    <p>
+      {activePage === "Dashboard" &&
+        "Welcome back! Here's your job search overview."}
+
+      {activePage === "Applications" &&
+        "View and manage all your job applications."}
+
+      {activePage === "Interviews" &&
+        "Track your upcoming interview opportunities."}
+
+      {activePage === "Analytics" &&
+        "Explore insights from your job applications."}
+    </p>
+  </div>
 
           <div className="topbar-actions">
             <button className="icon-button" aria-label="Search">
@@ -197,8 +220,10 @@ const handleEdit = (application) => {
             <div className="avatar">H</div>
           </div>
         </header>
-
+{activePage === "Dashboard" && (
+  <>
         <section className="dashboard-heading">
+        
           <div>
             <h1>My Dashboard</h1>
             <p>Track and manage your job applications.</p>
@@ -239,6 +264,93 @@ const handleEdit = (application) => {
             <span>Application outcomes</span>
           </div>
         </section>
+  </>
+)}
+{activePage === "Interviews" && (
+  <section className="applications-section">
+    <div className="section-heading">
+      <div>
+        <h2>Interview Applications</h2>
+        <p>Keep track of companies where you have interviews.</p>
+      </div>
+    </div>
+
+    {applications.filter((app) => app.status === "Interview").length === 0 ? (
+      <div className="empty-state">
+        <CalendarDays size={35} />
+        <h3>No interviews scheduled</h3>
+        <p>Applications marked with Interview status will appear here.</p>
+      </div>
+    ) : (
+      <div className="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Job Role</th>
+              <th>Location</th>
+              <th>Interview Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {applications
+              .filter((app) => app.status === "Interview")
+              .map((application) => (
+                <tr key={application._id}>
+                  <td className="company-name">{application.company}</td>
+                  <td>{application.jobTitle}</td>
+                  <td>{application.location || "-"}</td>
+                  <td>{formatDate(application.interviewDate)}</td>
+                  <td>
+                    <span className="status interview">Interview</span>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+)}
+
+{activePage === "Analytics" && (
+  <section className="stats-grid">
+    <div className="stat-card">
+      <p>Total Applications</p>
+      <h2>{totalApplications}</h2>
+      <span>All tracked applications</span>
+    </div>
+
+    <div className="stat-card">
+      <p>Interview Rate</p>
+      <h2>
+        {totalApplications === 0
+          ? "0%"
+          : `${Math.round((interviewCount / totalApplications) * 100)}%`}
+      </h2>
+      <span>Applications reaching interview stage</span>
+    </div>
+
+    <div className="stat-card">
+      <p>Offer Rate</p>
+      <h2>
+        {totalApplications === 0
+          ? "0%"
+          : `${Math.round((offerCount / totalApplications) * 100)}%`}
+      </h2>
+      <span>Applications resulting in offers</span>
+    </div>
+
+    <div className="stat-card">
+      <p>Rejected</p>
+      <h2>{rejectedCount}</h2>
+      <span>Rejected applications</span>
+    </div>
+  </section>
+)}
+        {(activePage === "Dashboard" || activePage === "Applications") && (
 
         <section className="applications-section">
           <div className="section-heading">
@@ -343,7 +455,7 @@ const handleEdit = (application) => {
               </table>
             </div>
           )}
-        </section>
+        </section>)}
         {showForm && (
   <ApplicationForm
   application={editingApplication}
